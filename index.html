@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>有給休暇チェッカー | 残日数・付与日数を正確に確認</title>
+  <style>
+    :root {
+      --primary:        #2563eb;
+      --primary-dark:   #1d4ed8;
+      --primary-light:  #eff6ff;
+      --success:        #16a34a;
+      --success-light:  #f0fdf4;
+      --warning:        #d97706;
+      --warning-light:  #fffbeb;
+      --danger:         #dc2626;
+      --danger-light:   #fef2f2;
+      --gray-50:  #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-900: #111827;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,.10), 0 2px 4px -1px rgba(0,0,0,.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+      color: white;
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+    }
+    .header-icon { font-size: 2.5rem; margin-bottom: .5rem; }
+    .header h1  { font-size: 1.75rem; font-weight: 800; margin-bottom: .4rem; }
+    .header p   { font-size: .9rem; opacity: .85; }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 2rem 1rem 3rem;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gray-700);
+      margin-bottom: 1.25rem;
+      padding-bottom: .75rem;
+      border-bottom: 2px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+    }
+
+    /* ── Form elements ── */
+    .form-group { margin-bottom: 1.25rem; }
+
+    label {
+      display: block;
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: .4rem;
+    }
+    .req::after {
+      content: '必須';
+      font-size: .7rem;
+      background: var(--danger);
+      color: white;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: .4rem;
+      vertical-align: middle;
+      font-weight: 700;
+    }
+
+    input[type="date"],
+    input[type="number"] {
+      width: 100%;
+      padding: .65rem .875rem;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 1rem;
+      color: var(--gray-900);
+      background: white;
+      transition: border-color .15s, box-shadow .15s;
+      -webkit-appearance: none;
+    }
+    input[type="date"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+
+    /* Radio buttons */
+    .radio-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: .6rem;
+    }
+    .radio-option input[type="radio"] { display: none; }
+    .radio-option label {
+      display: block;
+      padding: .7rem .875rem;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s;
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--gray-600);
+    }
+    .radio-option input[type="radio"]:checked + label {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .radio-sub { font-size: .72rem; font-weight: 400; color: var(--gray-400); display: block; margin-top: .1rem; }
+
+    .hint {
+      font-size: .78rem;
+      color: var(--gray-500);
+      margin-top: .3rem;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: .9rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+      margin-top: 1.5rem;
+    }
+    .btn:hover  { background: var(--primary-dark); }
+    .btn:active { transform: scale(.99); }
+
+    .btn-reset {
+      background: white;
+      color: var(--gray-500);
+      border: 1.5px solid var(--gray-200);
+      font-size: .875rem;
+      padding: .65rem;
+      margin-top: .75rem;
+    }
+    .btn-reset:hover { background: var(--gray-50); }
+
+    /* ── Result metrics ── */
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 480px) {
+      .result-grid { grid-template-columns: 1fr 1fr; }
+      .result-grid .metric-card:first-child { grid-column: 1 / -1; }
+    }
+
+    .metric-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1rem;
+      text-align: center;
+    }
+    .metric-card.highlight {
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+      color: white;
+    }
+    .metric-value {
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: .2rem;
+    }
+    .metric-unit { font-size: .95rem; font-weight: 500; }
+    .metric-label { font-size: .78rem; margin-top: .35rem; }
+
+    .metric-card.highlight .metric-label { opacity: .8; }
+    .metric-card:not(.highlight) .metric-value { color: var(--primary); }
+    .metric-card:not(.highlight) .metric-label { color: var(--gray-500); }
+
+    /* ── Alerts ── */
+    .alert {
+      padding: .875rem 1rem;
+      border-radius: 8px;
+      font-size: .85rem;
+      margin-bottom: .875rem;
+      display: flex;
+      gap: .6rem;
+      align-items: flex-start;
+    }
+    .alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: .05rem; }
+    .alert-warning { background: var(--warning-light); color: #92400e; border-left: 3px solid var(--warning); }
+    .alert-info    { background: var(--primary-light); color: #1e40af;  border-left: 3px solid var(--primary); }
+    .alert-danger  { background: var(--danger-light);  color: #991b1b;  border-left: 3px solid var(--danger);  }
+    .alert-success { background: var(--success-light); color: #14532d;  border-left: 3px solid var(--success); }
+
+    /* ── Next grant box ── */
+    .next-grant-box {
+      background: var(--primary-light);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .ng-label { font-size: .8rem; color: #1e40af; font-weight: 500; margin-bottom: .2rem; }
+    .ng-value  { font-size: 1.1rem; color: var(--primary); font-weight: 700; }
+
+    /* ── Progress bar ── */
+    .progress-bar-wrapper {
+      background: var(--gray-100);
+      border-radius: 99px;
+      height: 10px;
+      overflow: hidden;
+      margin-top: .5rem;
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--primary);
+      transition: width .6s ease;
+    }
+    .progress-bar.success { background: var(--success); }
+    .progress-bar.warning { background: var(--warning); }
+
+    /* ── Table ── */
+    .table-wrapper { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+    }
+    th {
+      background: var(--gray-50);
+      color: var(--gray-500);
+      font-weight: 700;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      text-align: left;
+      padding: .6rem .875rem;
+      border-bottom: 1px solid var(--gray-200);
+      white-space: nowrap;
+    }
+    td {
+      padding: .75rem .875rem;
+      border-bottom: 1px solid var(--gray-100);
+      color: var(--gray-700);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.expired-row { opacity: .55; }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+    .badge-active   { background: var(--success-light); color: var(--success); }
+    .badge-expiring { background: var(--warning-light);  color: var(--warning); }
+    .badge-expired  { background: var(--gray-100);        color: var(--gray-500); }
+
+    /* ── Legal section ── */
+    .legal-item {
+      display: flex;
+      gap: .75rem;
+      padding: .875rem 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: .85rem;
+    }
+    .legal-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .legal-num {
+      flex-shrink: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: .75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .legal-text strong { color: var(--gray-900); }
+    .legal-text p { color: var(--gray-500); font-size: .8rem; margin-top: .15rem; }
+
+    /* ── Misc ── */
+    #results { display: none; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--gray-100);
+      margin: 1.25rem 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--gray-400);
+      font-size: .78rem;
+      border-top: 1px solid var(--gray-200);
+      margin-top: 1rem;
+    }
+    footer p + p { margin-top: .4rem; }
+
+    @media (max-width: 480px) {
+      .header h1 { font-size: 1.4rem; }
+      .card { padding: 1.25rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">📅</div>
+  <h1>有給休暇チェッカー</h1>
+  <p>労働基準法に基づき、あなたの有給残日数を正確に計算します</p>
+</div>
+
+<div class="container">
+
+  <!-- ── Input Form ── -->
+  <div class="card" id="form-card">
+    <div class="card-title">📋 基本情報の入力</div>
+
+    <div class="form-group">
+      <label class="req" for="hire-date">入社日（雇用開始日）</label>
+      <input type="date" id="hire-date">
+      <div class="hint">試用期間がある場合も、雇用された初日を入力してください</div>
+    </div>
+
+    <div class="form-group">
+      <label class="req">雇用形態（週所定労働日数）</label>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="work-type" id="wt5" value="5" checked>
+          <label for="wt5">フルタイム<span class="radio-sub">週5日以上</span></label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="work-type" id="wt4" value="4">
+          <label for="wt4">パートタイム<span class="radio-sub">週4日</span></label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="work-type" id="wt3" value="3">
+          <label for="wt3">パートタイム<span class="radio-sub">週3日</span></label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="work-type" id="wt2" value="2">
+          <label for="wt2">パートタイム<span class="radio-sub">週2日</span></label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="work-type" id="wt1" value="1">
+          <label for="wt1">パートタイム<span class="radio-sub">週1日</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="used-days">これまでに使用した有給日数の合計</label>
+      <input type="number" id="used-days" value="0" min="0" max="9999" step="0.5" placeholder="0">
+      <div class="hint">半日単位で取得した場合は 0.5 単位で入力できます（例: 3.5）</div>
+    </div>
+
+    <button class="btn" onclick="calculate()">✦ 計算する</button>
+    <button class="btn btn-reset" onclick="resetForm()">リセット</button>
+  </div>
+
+  <!-- ── Results ── -->
+  <div id="results">
+
+    <div id="alerts-container"></div>
+
+    <!-- Metric cards -->
+    <div class="result-grid">
+      <div class="metric-card highlight">
+        <div class="metric-value" id="res-balance">—</div>
+        <div class="metric-unit">日</div>
+        <div class="metric-label">現在の有給残日数</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="res-total-granted">—</div>
+        <div class="metric-unit">日</div>
+        <div class="metric-label">累計付与日数</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="res-tenure">—</div>
+        <div class="metric-unit"></div>
+        <div class="metric-label">勤続年数</div>
+      </div>
+    </div>
+
+    <!-- Next grant -->
+    <div class="card" id="next-grant-card">
+      <div class="card-title">🗓️ 次回の有給付与</div>
+      <div id="next-grant-content"></div>
+    </div>
+
+    <!-- 5-day obligation -->
+    <div class="card" id="obligation-card">
+      <div class="card-title">✅ 年5日取得義務（2019年法改正）</div>
+      <div id="obligation-content"></div>
+    </div>
+
+    <!-- Grant history table -->
+    <div class="card">
+      <div class="card-title">📊 付与履歴と有効期限</div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>付与日</th>
+              <th>付与日数</th>
+              <th>有効期限</th>
+              <th>消化日数</th>
+              <th>残日数</th>
+              <th>状態</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Legal notes -->
+    <div class="card">
+      <div class="card-title">⚖️ 法律上の確認事項</div>
+      <div class="legal-item">
+        <div class="legal-num">1</div>
+        <div class="legal-text">
+          <strong>出勤率80%ルール（労基法第39条）</strong>
+          <p>各付与基準日の直前6ヶ月の出勤率が80%未満の場合、その期の有給は付与されません。本ツールは出勤率100%として計算しています。</p>
+        </div>
+      </div>
+      <div class="legal-item">
+        <div class="legal-num">2</div>
+        <div class="legal-text">
+          <strong>時効2年（労基法第115条）</strong>
+          <p>付与された有給は付与日から2年で失効します。古い有給から順に消化するよう記録してください。</p>
+        </div>
+      </div>
+      <div class="legal-item">
+        <div class="legal-num">3</div>
+        <div class="legal-text">
+          <strong>時間単位年休</strong>
+          <p>労使協定がある場合、年5日分を上限に時間単位での取得が可能です。本ツールは日・半日単位で計算しています。</p>
+        </div>
+      </div>
+      <div class="legal-item">
+        <div class="legal-num">4</div>
+        <div class="legal-text">
+          <strong>会社独自の上乗せ</strong>
+          <p>就業規則で法定を上回る有給を定めている会社があります。詳細は会社の人事部や就業規則を確認してください。</p>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-reset" onclick="resetForm()" style="margin-top:.5rem;">再計算する</button>
+  </div>
+
+</div>
+
+<footer>
+  <p>本ツールは労働基準法（第39条等）の規定に基づいて計算しています。</p>
+  <p>実際の付与日数は就業規則・会社方針により異なる場合があります。詳細は会社の人事部または最寄りの労働基準監督署にご確認ください。</p>
+</footer>
+
+<script>
+'use strict';
+
+// ─── 付与テーブル（労基法第39条） ───────────────────────────────────────────
+// フルタイム（週5日以上 または 年217日以上）
+const FULL_GRANTS = [10, 11, 12, 14, 16, 18, 20];
+
+// パートタイム比例付与
+const PART_GRANTS = {
+  4: [7,  8,  9, 10, 12, 13, 15],  // 週4日 / 年169〜216日
+  3: [5,  6,  6,  8,  9, 10, 11],  // 週3日 / 年121〜168日
+  2: [3,  4,  4,  5,  6,  6,  7],  // 週2日 / 年 73〜120日
+  1: [1,  2,  2,  2,  3,  3,  3],  // 週1日 / 年 48〜 72日
+};
+
+// ─── Utilities ───────────────────────────────────────────────────────────────
+function addMonths(date, months) {
+  const d   = new Date(date);
+  const day = d.getDate();
+  d.setMonth(d.getMonth() + months);
+  if (d.getDate() !== day) d.setDate(0); // end-of-month overflow → last day
+  return d;
+}
+
+function today0() {
+  const t = new Date();
+  t.setHours(0, 0, 0, 0);
+  return t;
+}
+
+function fmtDate(d) {
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+function daysBetween(a, b) {
+  return Math.round((b - a) / 86400000);
+}
+
+function fmtNum(n) {
+  // Show integer if whole, otherwise 1 decimal
+  return n % 1 === 0 ? String(n) : n.toFixed(1);
+}
+
+function tenureText(months) {
+  const y = Math.floor(months / 12);
+  const m = months % 12;
+  if (y === 0) return `${m}ヶ月`;
+  if (m === 0) return `${y}年`;
+  return `${y}年${m}ヶ月`;
+}
+
+function grantDays(idx, weeklyDays) {
+  const tbl = weeklyDays >= 5 ? FULL_GRANTS : (PART_GRANTS[weeklyDays] || FULL_GRANTS);
+  return idx < tbl.length ? tbl[idx] : tbl[tbl.length - 1];
+}
+
+// ─── Core logic ──────────────────────────────────────────────────────────────
+
+/**
+ * 付与履歴を構築（入社日から今日までに発生した全付与）
+ */
+function buildHistory(hireDate, weeklyDays, now) {
+  const list = [];
+  for (let i = 0; i <= 60; i++) { // safety cap 60 periods = ~66.5 years
+    const monthsAfterHire = i === 0 ? 6 : 6 + i * 12;
+    const grantDate = addMonths(hireDate, monthsAfterHire);
+    if (grantDate > now) break;
+
+    const expiryDate       = addMonths(grantDate, 24);
+    const daysUntilExpiry  = daysBetween(now, expiryDate);
+    const isExpired        = expiryDate <= now;
+    const isExpiringSoon   = !isExpired && daysUntilExpiry <= 30;
+
+    list.push({ idx: i, grantDate, expiryDate, days: grantDays(i, weeklyDays),
+                isExpired, isExpiringSoon, daysUntilExpiry });
+  }
+  return list;
+}
+
+/**
+ * 残日数を計算（古い付与から順に消化）
+ */
+function calcBalance(history, totalUsed) {
+  let toConsume    = totalUsed;
+  let expiredLost  = 0;
+  const details    = [];
+
+  for (const g of history) {
+    const consumed = Math.min(g.days, toConsume);
+    toConsume -= consumed;
+    const unused = g.days - consumed;
+
+    if (g.isExpired) {
+      expiredLost += unused;
+      details.push({ ...g, consumed, remaining: 0, lost: unused });
+    } else {
+      details.push({ ...g, consumed, remaining: unused, lost: 0 });
+    }
+  }
+
+  const balance = details.filter(d => !d.isExpired).reduce((s, d) => s + d.remaining, 0);
+  return { details, balance, expiredLost };
+}
+
+// ─── Main ────────────────────────────────────────────────────────────────────
+function calculate() {
+  const hireDateVal = document.getElementById('hire-date').value;
+  const weeklyDays  = parseInt(document.querySelector('input[name="work-type"]:checked').value, 10);
+  let   usedInput   = parseFloat(document.getElementById('used-days').value) || 0;
+
+  if (!hireDateVal) { alert('入社日を入力してください。'); return; }
+
+  const hireDate = new Date(hireDateVal);
+  const now      = today0();
+
+  if (hireDate >= now) { alert('入社日は今日より前の日付を入力してください。'); return; }
+  if (usedInput < 0)   { alert('使用日数は0以上の数値を入力してください。'); return; }
+
+  // 勤続月数
+  let tenureMonths = (now.getFullYear() - hireDate.getFullYear()) * 12
+                   + (now.getMonth() - hireDate.getMonth());
+  if (now.getDate() < hireDate.getDate()) tenureMonths--;
+
+  // 付与履歴
+  const history      = buildHistory(hireDate, weeklyDays, now);
+  const totalGranted = history.reduce((s, g) => s + g.days, 0);
+
+  if (usedInput > totalGranted) {
+    usedInput = totalGranted; // clamp
+  }
+
+  const { details, balance, expiredLost } = calcBalance(history, usedInput);
+
+  // 次回付与
+  const nextIdx       = history.length;
+  const nextGrantDate = addMonths(hireDate, nextIdx === 0 ? 6 : 6 + nextIdx * 12);
+  const nextGrantDays = grantDays(nextIdx, weeklyDays);
+  const daysUntilNext = daysBetween(now, nextGrantDate);
+
+  // ── Update DOM ─────────────────────────────────────────────────────────────
+
+  document.getElementById('res-balance').textContent       = fmtNum(balance);
+  document.getElementById('res-total-granted').textContent = fmtNum(totalGranted);
+  document.getElementById('res-tenure').textContent        = tenureText(tenureMonths);
+
+  // Alerts
+  const alertsDiv = document.getElementById('alerts-container');
+  alertsDiv.innerHTML = '';
+
+  if (tenureMonths < 6) {
+    alertsDiv.innerHTML += alert_html('info',
+      `⏳ 入社から6ヶ月未満のため、まだ有給休暇は付与されていません。初回付与まであと約 <strong>${6 - tenureMonths}ヶ月</strong> です。`);
+  }
+
+  if (parseFloat(document.getElementById('used-days').value) > totalGranted) {
+    alertsDiv.innerHTML += alert_html('warning',
+      `⚠️ 入力された使用日数が累計付与日数（${fmtNum(totalGranted)}日）を超えているため、付与合計で計算しました。`);
+  }
+
+  if (expiredLost > 0) {
+    alertsDiv.innerHTML += alert_html('warning',
+      `⚠️ <strong>${fmtNum(expiredLost)}日分の有給が時効（2年）により失効しています。</strong>計画的に取得しましょう。`);
+  }
+
+  details.filter(d => d.isExpiringSoon && d.remaining > 0).forEach(d => {
+    alertsDiv.innerHTML += alert_html('danger',
+      `🚨 <strong>${fmtDate(d.grantDate)}付与分（残 ${fmtNum(d.remaining)}日）が ${d.daysUntilExpiry}日後に失効します！</strong> 早めに取得してください。`);
+  });
+
+  // Next grant card
+  const ngContent = document.getElementById('next-grant-content');
+  if (daysUntilNext > 0) {
+    ngContent.innerHTML = `
+      <div class="next-grant-box">
+        <div>
+          <div class="ng-label">次回付与日</div>
+          <div class="ng-value">${fmtDate(nextGrantDate)}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="ng-label">付与予定日数</div>
+          <div class="ng-value">${nextGrantDays}日</div>
+        </div>
+      </div>
+      <p style="font-size:.82rem;color:var(--gray-500);margin-top:.75rem;">あと <strong style="color:var(--primary);">${daysUntilNext}日</strong> で付与されます（${fmtDate(nextGrantDate)}）</p>`;
+  } else {
+    ngContent.innerHTML = `<p style="font-size:.9rem;color:var(--gray-500);">上限日数（${nextGrantDays}日/年）に達しています。毎年同日頃に付与されます。</p>`;
+  }
+
+  // 5-day obligation
+  const obligDiv   = document.getElementById('obligation-content');
+  const latest     = details[details.length - 1];
+
+  if (!latest || !latest.isExpired === false && latest.days < 10) {
+    // last non-expired grant < 10 days
+  }
+
+  if (!latest) {
+    obligDiv.innerHTML = `<p style="font-size:.875rem;color:var(--gray-500);">まだ有給が付与されていないため、年5日取得義務は適用されません。</p>`;
+  } else {
+    const activeGrant = details.filter(d => !d.isExpired).sort((a, b) => a.grantDate - b.grantDate)[0];
+    if (activeGrant && activeGrant.days >= 10) {
+      const periodEnd   = addMonths(activeGrant.grantDate, 12);
+      const daysToEnd   = daysBetween(now, periodEnd);
+      const consumed5   = Math.min(5, activeGrant.consumed);
+      const pct         = Math.min(100, (consumed5 / 5) * 100);
+      const done        = consumed5 >= 5;
+      const need        = Math.max(0, 5 - consumed5);
+
+      obligDiv.innerHTML = `
+        <div style="margin-bottom:.875rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">
+            <span style="font-size:.85rem;font-weight:600">今期の取得状況（${fmtDate(activeGrant.grantDate)} 〜 ${fmtDate(periodEnd)}）</span>
+            <span style="font-size:.9rem;font-weight:700;color:${done ? 'var(--success)' : 'var(--warning)'};">${fmtNum(consumed5)} / 5日</span>
+          </div>
+          <div class="progress-bar-wrapper">
+            <div class="progress-bar ${done ? 'success' : pct >= 60 ? '' : 'warning'}" style="width:${pct}%"></div>
+          </div>
+        </div>
+        ${done
+          ? alert_html('success', '✅ 今期の年5日取得義務を達成しています。')
+          : alert_html('warning', `⚠️ あと <strong>${fmtNum(need)}日</strong> の取得が必要です。期限（${fmtDate(periodEnd)}）まであと ${daysToEnd}日。`)
+        }
+        <p style="font-size:.78rem;color:var(--gray-500);margin-top:.75rem">※ 2019年4月施行の改正労働基準法により、年10日以上付与される労働者は付与日から1年以内に5日以上取得する義務があります（労基法第39条第7項）。本表示は今期の最初の有効付与分の消化実績を参考値として表示しています。正確な管理は会社の有給管理簿で確認してください。</p>`;
+    } else {
+      obligDiv.innerHTML = `<p style="font-size:.875rem;color:var(--gray-500);">年間付与日数が10日未満のため、年5日取得義務は適用されません。</p>`;
+    }
+  }
+
+  // History table
+  const tbody = document.getElementById('history-tbody');
+  tbody.innerHTML = '';
+
+  if (details.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray-400);">まだ有給が付与されていません</td></tr>`;
+  } else {
+    details.forEach(d => {
+      let badge;
+      if (d.isExpired)       badge = `<span class="badge badge-expired">失効済</span>`;
+      else if (d.isExpiringSoon) badge = `<span class="badge badge-expiring">まもなく失効</span>`;
+      else                   badge = `<span class="badge badge-active">有効</span>`;
+
+      tbody.innerHTML += `
+        <tr class="${d.isExpired ? 'expired-row' : ''}">
+          <td>${fmtDate(d.grantDate)}</td>
+          <td>${fmtNum(d.days)}日</td>
+          <td>${fmtDate(d.expiryDate)}</td>
+          <td>${d.consumed > 0 ? fmtNum(d.consumed) + '日' : '—'}</td>
+          <td><strong>${d.isExpired ? '0日' : fmtNum(d.remaining) + '日'}</strong>${d.lost > 0 ? `<br><span style="font-size:.72rem;color:var(--danger);">失効 ${fmtNum(d.lost)}日</span>` : ''}</td>
+          <td>${badge}</td>
+        </tr>`;
+    });
+  }
+
+  // Show results
+  const resultsEl = document.getElementById('results');
+  resultsEl.style.display = 'block';
+  resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetForm() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('hire-date').value  = '';
+  document.getElementById('used-days').value  = '0';
+  document.getElementById('wt5').checked = true;
+  document.getElementById('form-card').scrollIntoView({ behavior: 'smooth' });
+}
+
+function alert_html(type, msg) {
+  return `<div class="alert alert-${type}"><div>${msg}</div></div>`;
+}
+
+// Set max date
+document.getElementById('hire-date').max = new Date().toISOString().split('T')[0];
+</script>
+
+</body>
+</html>
